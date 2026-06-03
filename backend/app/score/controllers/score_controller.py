@@ -2,12 +2,11 @@ from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Form
 import traceback
 from typing import Optional
 from app.score.models.score_model import ScoreResponse, ScoreRequest
-from app.score.models.resume_model import ResumeData
+from app.score.models.resume_model import ResumeData, PersonalInfo, Education, Experience, Project, Certification
 from app.score.services.score_service import score_resume_data
-from app.score.services.resume_service import get_resume_by_id
 from app.score.services.parser_service import extract_text_from_file
 from app.score.services.llm_service import parse_resume_text
-from app.score.middleware.auth_middleware import get_current_user
+from app.database import get_database
 
 router = APIRouter(prefix="/api/score", tags=["Resume Scoring"])
 
@@ -44,21 +43,90 @@ async def score_saved_resume(
     request: ScoreRequest = None,
 ):
     """Score a resume from the user's saved resumes in the database."""
+    db = get_database()
     try:
-        resume = await get_resume_by_id(resume_id, current_user["user_id"])
+        resume_doc = await db.resumes.find_one({"_id": resume_id})
+        if not resume_doc:
+            raise HTTPException(status_code=404, detail="Resume not found")
+
+        builder_data = resume_doc.get("data", {})
+        pi = builder_data.get("personalInfo", {})
+
+        full_name = f"{pi.get('firstName', '')} {pi.get('lastName', '')}".strip()
+        location = ", ".join(p for p in [pi.get("city", ""), pi.get("state", "")] if p)
+
+        skills_raw = builder_data.get("skills", {})
+        if isinstance(skills_raw, dict):
+            all_skills = (
+                skills_raw.get("technical", [])
+                + skills_raw.get("soft", [])
+                + skills_raw.get("languages", [])
+            )
+        elif isinstance(skills_raw, list):
+            all_skills = skills_raw
+        else:
+            all_skills = []
+
+        resume_data = ResumeData(
+            personal_info=PersonalInfo(
+                full_name=full_name,
+                email=pi.get("email", ""),
+                phone=pi.get("phone", ""),
+                location=location,
+                linkedin=pi.get("linkedin", ""),
+                portfolio=pi.get("website", ""),
+                summary=builder_data.get("professionalSummary", ""),
+            ),
+            experience=[
+                Experience(
+                    company=e.get("company", ""),
+                    position=e.get("position", ""),
+                    start_date=e.get("startDate", ""),
+                    end_date=e.get("endDate", ""),
+                    description=e.get("description", ""),
+                )
+                for e in builder_data.get("workExperience", [])
+            ],
+            education=[
+                Education(
+                    institution=e.get("institution", ""),
+                    degree=e.get("degree", ""),
+                    field_of_study=e.get("fieldOfStudy", ""),
+                    start_date=e.get("startDate", ""),
+                    end_date=e.get("endDate", ""),
+                )
+                for e in builder_data.get("education", [])
+            ],
+            skills=all_skills,
+            projects=[
+                Project(
+                    name=p.get("name", ""),
+                    description=p.get("description", ""),
+                    technologies=p.get("technologies", []),
+                )
+                for p in builder_data.get("projects", [])
+            ],
+            certifications=[
+                Certification(name=c) if isinstance(c, str) else Certification(name=c.get("name", ""))
+                for c in builder_data.get("certificate", [])
+            ],
+        )
 
         jd = request.job_description if request else None
 
         result = await score_resume_data(
-            user_id=current_user["user_id"],
-            resume_data=resume.data,
+            user_id=resume_doc.get("user_id", "unknown"),
+            resume_data=resume_data,
             resume_id=resume_id,
             job_description=jd,
         )
         return result
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
+        traceback.print_exc()
         raise HTTPException(
             status_code=500, detail=f"Failed to score resume: {str(e)}"
         )

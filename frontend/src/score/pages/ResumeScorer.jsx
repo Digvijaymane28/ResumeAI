@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
-import { scoreAPI, resumeAPI } from "../services/api";
+import axios from "axios";
+import { scoreAPI } from "../services/api";
 import FileDropZone from "../components/FileDropZone";
 import { BsCloudUploadFill } from "react-icons/bs";
 import { RxCross2 } from "react-icons/rx";
@@ -28,7 +29,7 @@ import Swal from "sweetalert2";
 import ScoreLoader from "../Loaders/ScoreLoader";
 
 export default function ResumeScorer() {
-  const { isSignedIn } = useUser();
+  const { isSignedIn, user } = useUser();
   const navigate = useNavigate();
 
   const [source, setSource] = useState(null);
@@ -46,9 +47,10 @@ export default function ResumeScorer() {
   }, [source, isSignedIn]);
 
   const fetchSavedResumes = async () => {
+    if (!user?.id) return;
     setLoadingResumes(true);
     try {
-      const res = await resumeAPI.getAll();
+      const res = await axios.get(`http://127.0.0.1:8000/builder/resume/${user.id}`);
       setSavedResumes(res.data);
     } catch (err) {
       console.error(err);
@@ -552,7 +554,7 @@ const getScoreBg = (score) => {
                 Build a resume first, then come back to score it.
               </p>
               <button
-                onClick={() => navigate("/builder")}
+                onClick={() => navigate("/dashboard")}
                 className="btn-primary text-sm cursor-pointer"
               >
                 <FileText size={16} /> Build a Resume
@@ -571,12 +573,12 @@ const getScoreBg = (score) => {
                       <FileText size={18} className="text-primary-400" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-medium text-white">
+                      <h3 className="text-sm font-medium text-gray-900 dark:text-white">
                         {resume.title}
                       </h3>
                       <p className="text-xs text-surface-500">
                         Updated{" "}
-                        {new Date(resume.updated_at).toLocaleDateString()}
+                        {new Date(resume.updatedAt).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
