@@ -33,9 +33,6 @@ const ResumeNameModal = ({ isOpen, onClose, onCreate }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm py-4 px-10">
-      {/* The 'relative' class here is the "anchor". 
-        It ensures the absolute 'X' button stays inside this box.
-      */}
       <div className="relative bg-[#faf7f2] dark:bg-gray-900 w-full max-w-[35%] rounded-2xl shadow-2xl p-8">
         
         {/* Close Button (X) */}

@@ -23,14 +23,12 @@ export default function Dashboard() {
   const [openDelete, setOpenDelete] = useState(false);
   const [selectedResume, setSelectedResume] = useState(null);
 
-  // ✅ Fetch resumes
   useEffect(() => {
     setOpenModal(false);
     if (!isSignedIn) return;
 
     const fetchResumes = async () => {
       setLoading(true);
-      setTimeout(async () => {
         try {
           const res = await axios.get(
             `http://127.0.0.1:8000/builder/resume/${user.id}`,
@@ -41,23 +39,11 @@ export default function Dashboard() {
         } finally {
           setLoading(false);
         }
-      }, 2000);
     };
 
     fetchResumes();
   }, [isSignedIn, user]);
 
-  // ✅ Delete Resume
-  const handleDelete = async (id) => {
-    try {
-      await axios.delete(`http://localhost:8000/builder/resume/${id}`);
-      setResumes(resumes.filter((r) => r.id !== id));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // ✅ Edit Resume
   const handleEdit = (id) => {
     navigate(`/resume-builder/${id}`);
   };
@@ -132,18 +118,6 @@ export default function Dashboard() {
                   >
                     <Trash2 size={12} /> Delete
                   </button>
-                  {selectedResume && (
-                    <DeleteResumeModal
-                      isOpen={openDelete}
-                      onClose={() => setOpenDelete(false)}
-                      id={selectedResume?.id}
-                      resumeTitle={selectedResume?.title}
-                      onDelete={(id) => {
-                        // remove from UI list
-                        setResumes((prev) => prev.filter((r) => r.id !== id));
-                      }}
-                    />
-                  )}
                 </div>
               </div>
             ))}
@@ -154,6 +128,18 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      {selectedResume && (
+        <DeleteResumeModal
+          isOpen={openDelete}
+          onClose={() => setOpenDelete(false)}
+          id={selectedResume?.id}
+          resumeTitle={selectedResume?.title}
+          onDelete={(id) => {
+            // remove from UI list
+            setResumes((prev) => prev.filter((r) => r.id !== id));
+          }}
+        />
+      )}
 
       <Footer />
     </div>

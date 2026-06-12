@@ -470,7 +470,7 @@ export default function ResumeBuilderPage() {
                     <div
                       className={
                         FORM_STEPS[currentStep]?.id === "preview"
-                          ? "scale-[0.41] min-w-[84%] max-w-[84%] origin-top"
+                          ? "scale-[0.44] min-w-[84%] max-w-[84%] origin-top"
                           : ""
                       }
                     >
@@ -527,7 +527,7 @@ export default function ResumeBuilderPage() {
 
                 <CardContent className="overflow-hidden max-h-[600px] ">
                   <div className="flex justify-center items-center w-full">
-                    <div className={`origin-top scale-[0.51] w-full`}>
+                    <div className={`origin-top scale-[0.52] w-full`}>
                       {currentTemplate?.find((template) => {
                         return template?.id === resumeData?.selectedTemplate;
                       })?.component || (

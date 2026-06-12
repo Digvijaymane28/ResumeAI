@@ -56,7 +56,7 @@ export function PurpleResume({ resumeData = {}, compact = false, length = 0 }) {
   return (
     <div
       id="resume-preview"
-      className="flex justify-center items-center border border-gray-100"
+      className="flex justify-center items-center "
     >
       <div className="bg-[#fcfaf8] shadow-2xl  dark:border-gray-700 dark:bg-gray-800 w-auto h-auto ">
         {/* <CardContent> */}
