@@ -80,7 +80,6 @@ const FORM_STEPS = [
 export default function ResumeBuilderPage() {
   const scrollContainerRef = useRef(null);
 
-  // const { toast } = useToast();
   const [showPreview, setShowPreview] = useState(false);
   const [currentStep, setCurrentStep] = useState();
   const [dataTransferred, setDataTransferred] = useState(false);
@@ -121,7 +120,7 @@ export default function ResumeBuilderPage() {
     const fetchResume = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:8000/builder/resume/single/${resumeId}`,
+          `https://resume-ai-kp9f.vercel.app/builder/resume/single/${resumeId}`,
         );
 
         setResumeData(res.data.data); // backend structure
@@ -194,7 +193,7 @@ export default function ResumeBuilderPage() {
 
   const completeResume = async () => {
     try {
-      await axios.put(`http://localhost:8000/builder/resume/${resumeId}`, {
+      await axios.put(`https://resume-ai-kp9f.vercel.app/builder/resume/${resumeId}`, {
         data: resumeData,
         status: "completed",
         progress: 100,
@@ -324,9 +323,8 @@ export default function ResumeBuilderPage() {
     const toastId = toast.loading("Generating PDF...");
     try {
       const resumeElement = document.getElementById("printable-resume-content");
-
       if (!resumeElement) {
-        toast.error("Please go to Preview step first.", { id: toastId });
+        toast.error("Please open Preview first.", { id: toastId });
         return;
       }
 
@@ -351,7 +349,7 @@ export default function ResumeBuilderPage() {
       );
 
       const response = await axios.post(
-        "http://localhost:8000/builder/resume/export/pdf",
+        "https://resume-ai-kp9f.vercel.app/builder/resume/export/pdf",
         { htmlContent: resumeElement.outerHTML },
         { responseType: "blob" }
       );
